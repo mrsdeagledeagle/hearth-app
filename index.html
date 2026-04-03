@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hearth — Family Care Scheduler</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hearth">
+  <meta name="theme-color" content="#1D9E75">
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F7F4EF;--surface:#FFFFFF;--surface2:#F0EDE8;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#1A1714;--text2:#6B6560;--text3:#9E9893;
+  --teal:#1D9E75;--teal-bg:#E1F5EE;--teal-t:#0A5C41;
+  --blue:#2B72C8;--blue-bg:#E8F1FB;--blue-t:#0C3F7A;
+  --amber:#C47A12;--amber-bg:#FDF0D8;--amber-t:#6B3E06;
+  --red:#D94040;--red-bg:#FDEAEA;--red-t:#7A1A1A;
+  --purple:#6B52C8;--purple-bg:#EEEBFB;--purple-t:#3A2880;
+  --slate:#4A5568;--slate-bg:#EDF0F4;--slate-t:#2D3748;
+  --r:12px;--rs:8px;--sh:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400}
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;min-height:100vh}
+.topnav{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:10}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.sleep-tog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;user-select:none}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s}
+.sdot.on{background:#7B61FF;box-shadow:0 0 0 3px rgba(123,97,255,.2)}
+.abadge{background:var(--teal-bg);color:var(--teal-t);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500}
+.nbell{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:14px}
+.nc{position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:9px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;overflow-y:auto}
+.ssec{padding:6px 16px 2px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-top:8px}
+.ni{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;border-left:2px solid transparent;margin:1px 0}
+.ni:hover{background:var(--surface2);color:var(--text)}
+.ni.active{background:var(--teal-bg);color:var(--teal-t);border-left-color:var(--teal);font-weight:500}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px}
+.nbadge.am{background:var(--amber)}
+.main{overflow-y:auto}
+.view{display:none;padding:24px}
+.view.active{display:block}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.pt{font-size:26px}
+.ps{font-size:13px;color:var(--text2);margin-top:2px}
+.alert{border-radius:var(--r);padding:14px 16px;margin-bottom:10px;border:1px solid;display:flex;gap:12px;align-items:flex-start;transition:opacity .3s,max-height .4s}
+.alert.am{background:var(--amber-bg);border-color:rgba(196,122,18,.25)}
+.alert.red{background:var(--red-bg);border-color:rgba(217,64,64,.25)}
+.alert.tl{background:var(--teal-bg);border-color:rgba(29,158,117,.25)}
+.ai{font-size:16px;margin-top:1px;flex-shrink:0}
+.ab{flex:1}
+.at{font-weight:500;font-size:13px;margin-bottom:3px}
+.alert.am .at{color:var(--amber-t)}
+.alert.red .at{color:var(--red-t)}
+.alert.tl .at{color:var(--teal-t)}
+.ad{font-size:12px;color:var(--text2);line-height:1.5}
+.aa{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{padding:6px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;border:1px solid;transition:all .15s;font-family:'DM Sans',sans-serif}
+.bp{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bp:hover{background:#178a63}
+.bo{background:#fff;color:var(--text);border-color:var(--border2)}
+.bo:hover{background:var(--surface2)}
+.bg{background:transparent;color:var(--text2);border-color:transparent;font-size:12px}
+.bg:hover{color:var(--text)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.ct{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px}
+.cv{font-size:28px;font-family:'DM Serif Display',serif}
+.cs{font-size:12px;color:var(--text2);margin-top:2px}
+.cw{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ctb{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.cnb{display:flex;align-items:center;gap:8px}
+.cnbtn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px}
+.ctit{font-size:15px;font-weight:500}
+.cvb{display:flex;gap:4px}
+.cvbtn{padding:4px 12px;border-radius:6px;font-size:12px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif}
+.cvbtn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.cgh{display:grid;grid-template-columns:52px repeat(5,1fr);border-bottom:1px solid var(--border)}
+.dh{padding:10px 4px;text-align:center;font-size:11px;color:var(--text3);font-weight:500;border-left:1px solid var(--border)}
+.dd{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;font-size:15px;font-weight:500;color:var(--text)}
+.dd.today{background:var(--teal);color:#fff}
+.cgb{display:grid;grid-template-columns:52px repeat(5,1fr);position:relative}
+.ts{height:40px;display:flex;align-items:flex-start;padding-top:2px;justify-content:flex-end;padding-right:8px;font-size:10px;color:var(--text3);border-bottom:1px solid var(--border)}
+.dcb{border-left:1px solid var(--border);position:relative}
+.hl{height:40px;border-bottom:1px solid var(--border)}
+.ev{position:absolute;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:500;line-height:1.3;overflow:hidden;cursor:default;border-left:3px solid}
+.ev.nanny{background:var(--teal-bg);border-color:var(--teal);color:var(--teal-t)}
+.ev.backup{background:var(--purple-bg);border-color:var(--purple);color:var(--purple-t)}
+.ev.meeting{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-t)}
+.ev.daycare{background:var(--amber-bg);border-color:var(--amber);color:var(--amber-t)}
+.ev.gap{background:var(--red-bg);border-color:var(--red);color:var(--red-t)}
+.ev.wfh{background:var(--slate-bg);border-color:var(--slate);color:var(--slate-t)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 18px;border-top:1px solid var(--border)}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.lb{width:12px;height:12px;border-radius:2px}
+.rt{width:100%;border-collapse:collapse;font-size:13px}
+.rt th{text-align:left;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:0 12px 10px}
+.rt td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:middle}
+.rt tr:hover td{background:var(--surface2)}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.pc{display:flex;align-items:center;gap:10px}
+.pn{font-weight:500;color:var(--text);font-size:13px}
+.pp{font-size:11px;color:var(--text2)}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.pill.tl{background:var(--teal-bg);color:var(--teal-t)}
+.pill.am{background:var(--amber-bg);color:var(--amber-t)}
+.pill.rd{background:var(--red-bg);color:var(--red-t)}
+.pill.pu{background:var(--purple-bg);color:var(--purple-t)}
+.pill.gr{background:var(--surface2);color:var(--text2)}
+.pill.bl{background:var(--blue-bg);color:var(--blue-t)}
+.ht{width:100%;border-collapse:collapse;font-size:13px}
+.ht th{text-align:left;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:0 12px 10px}
+.ht td{padding:9px 12px;border-top:1px solid var(--border)}
+.ht .tr td{font-weight:500;background:var(--surface2)}
+.alog{display:flex;flex-direction:column;gap:6px}
+.litem{padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);display:flex;gap:12px}
+.lt{font-size:11px;color:var(--text3);white-space:nowrap;margin-top:2px;min-width:60px}
+.lb2{flex:1}
+.lti{font-size:13px;font-weight:500;margin-bottom:2px}
+.ld{font-size:12px;color:var(--text2);line-height:1.5}
+.li2{font-size:16px;margin-top:1px;flex-shrink:0}
+.lst{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;margin-top:4px}
+.ls-ok{background:var(--teal-bg);color:var(--teal-t)}
+.ls-pd{background:var(--amber-bg);color:var(--amber-t)}
+.ls-in{background:var(--blue-bg);color:var(--blue-t)}
+.ss{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.sst{padding:14px 18px;border-bottom:1px solid var(--border);font-weight:500;font-size:14px}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sl{font-size:13px}
+.sub{font-size:11px;color:var(--text2);margin-top:2px}
+.tog{width:36px;height:20px;background:var(--border2);border-radius:20px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--teal)}
+.tog::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on::after{transform:translateX(16px)}
+input[type=text],input[type=tel],input[type=time],select,textarea{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px;outline:none;transition:border .15s}
+input:focus,select:focus{border-color:var(--teal)}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.md{background:var(--surface);border-radius:var(--r);padding:24px;max-width:440px;width:90%;box-shadow:0 2px 8px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.08)}
+.md h2{font-size:20px;margin-bottom:4px}
+.mds{font-size:13px;color:var(--text2);margin-bottom:18px}
+.fr{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.fl{font-size:12px;font-weight:500;color:var(--text2)}
+.fr input,.fr select{width:100%}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.sms{background:var(--surface2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.sm{max-width:80%;padding:8px 12px;border-radius:14px;font-size:12px;line-height:1.5}
+.sm.out{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.sm.in{background:#fff;color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;border:1px solid var(--border)}
+.stm{font-size:10px;color:var(--text3);text-align:center}
+.slbl{font-size:11px;color:var(--text3);text-align:center;margin:4px 0}
+.fl2{display:flex;flex-direction:column;gap:8px}
+.fi{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 14px}
+.fd{font-size:11px;font-weight:500;min-width:40px;color:var(--text2);text-align:center;line-height:1.3}
+.fdn{font-size:16px;font-family:'DM Serif Display',serif;color:var(--text)}
+.fb{flex:1}
+.fti{font-size:13px;font-weight:500}
+.fde{font-size:11px;color:var(--text2);margin-top:2px}
+.fdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.fdr{background:var(--red)}
+.fdam{background:var(--amber)}
+.fdbl{background:var(--blue)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sth{font-size:15px;font-weight:500}
+.div{height:1px;background:var(--border);margin:10px 0}
+.row{display:flex;align-items:center;gap:8px}
+.tsm{font-size:12px;color:var(--text2)}
+@media(max-width:768px){.app{grid-template-columns:1fr}.sidebar{display:none}.g2,.g4{grid-template-columns:1fr}}
+
+/* ---- Mobile ---- */
+@media(max-width:768px){
+  .app{grid-template-columns:1fr;grid-template-rows:56px 1fr 60px}
+  .sidebar{display:none}
+  .main{overflow-y:auto;padding-bottom:70px}
+  .mobile-nav{display:flex}
+  .g2{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .ph{flex-direction:column;gap:8px}
+  .view{padding:16px}
+  .rt{font-size:12px}
+  .rt th,.rt td{padding:8px 6px}
+}
+@media(min-width:769px){.mobile-nav{display:none}}
+.mobile-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--surface);border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  height:60px;z-index:20;padding-bottom:env(safe-area-inset-bottom)
+}
+.mn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-size:9px;color:var(--text3);padding:6px 4px;border:none;background:none;font-family:'DM Sans',sans-serif;transition:color .15s}
+.mn-item.active{color:var(--teal)}
+.mn-item .mni{font-size:20px;line-height:1}
+/* install banner */
+.install-banner{display:none;position:fixed;bottom:70px;left:12px;right:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:30;flex-direction:row;align-items:center;gap:10px}
+.install-banner.show{display:flex}
+.ib-icon{width:36px;height:36px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.ib-text{flex:1;font-size:12px;color:var(--text2);line-height:1.4}
+.ib-text strong{display:block;font-size:13px;color:var(--text);margin-bottom:2px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="topnav">
+  <div class="logo"><div class="logo-icon">⌂</div>Hearth</div>
+  <div class="nav-right">
+    <span class="abadge">Agent active</span>
+    <div class="sleep-tog" id="sTog" onclick="toggleSleep()">
+      <div class="sdot on" id="sDot"></div>
+      <span id="sLbl">Sleep mode on</span>
+    </div>
+    <div class="nbell" onclick="showView('agent')">🔔<span class="nc" id="nc">3</span></div>
+  </div>
+</nav>
+<aside class="sidebar">
+  <div class="ni active" id="nav-dashboard" onclick="showView('dashboard')"><span>◈</span> Dashboard</div>
+  <div class="ni" id="nav-calendar" onclick="showView('calendar')"><span>📅</span> Calendar</div>
+  <div class="ssec">Care Team</div>
+  <div class="ni" id="nav-roster" onclick="showView('roster')"><span>👥</span> Nanny roster</div>
+  <div class="ni" id="nav-hours" onclick="showView('hours')"><span>📋</span> Hours &amp; pay log</div>
+  <div class="ssec">Agent</div>
+  <div class="ni" id="nav-agent" onclick="showView('agent')"><span>🤖</span> Agent log <span class="nbadge" id="ab">3</span></div>
+  <div class="ni" id="nav-lookahead" onclick="showView('lookahead')"><span>🔭</span> Lookahead <span class="nbadge am">5</span></div>
+  <div class="ssec">Config</div>
+  <div class="ni" id="nav-settings" onclick="showView('settings')"><span>⚙</span> Settings</div>
+</aside>
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="view active" id="view-dashboard">
+  <div class="ph">
+    <div><h1 class="pt">Good morning</h1><div class="ps">Tuesday, April 8 · Sleep mode active · Agent is watching</div></div>
+    <button class="btn bp" onclick="openModal('gapM')">+ Add coverage</button>
+  </div>
+  <div id="alerts">
+    <div class="alert am" id="a1">
+      <div class="ai">⚠</div>
+      <div class="ab">
+        <div class="at">Coverage gap detected · Fri Apr 11, 5:00–8:00 PM</div>
+        <div class="ad">Jordan unavailable Friday afternoon. Agent contacted backup list overnight — Maya confirmed at $22/hr. No action needed unless you want to change the plan.</div>
+        <div class="aa">
+          <button class="btn bp" onclick="approveAlert('a1','Approved — Maya confirmed for Fri 5–8 PM')">Approve plan</button>
+          <button class="btn bo" onclick="showView('roster')">View SMS thread</button>
+          <button class="btn bg" onclick="dismissAlert('a1')">Dismiss</button>
+        </div>
+      </div>
+    </div>
+    <div class="alert red" id="a2">
+      <div class="ai">🏫</div>
+      <div class="ab">
+        <div class="at">Daycare closed Apr 14 — professional development day</div>
+        <div class="ad">No coverage scheduled for Mon Apr 14. Agent can reach out to backup nannies automatically.</div>
+        <div class="aa">
+          <button class="btn bp" onclick="approveAlert('a2','Agent queued to handle Apr 14 coverage')">Let agent handle it</button>
+          <button class="btn bg" onclick="dismissAlert('a2')">I'll handle it</button>
+        </div>
+      </div>
+    </div>
+    <div class="alert tl" id="a3">
+      <div class="ai">✓</div>
+      <div class="ab">
+        <div class="at">Weekly summary ready · Week of Apr 7</div>
+        <div class="ad">Jordan: 45 hrs · Maya: 3 hrs · Total payable ~$966. No app payment — for your reference only.</div>
+        <div class="aa">
+          <button class="btn bo" onclick="showView('hours')">View hours log</button>
+          <button class="btn bg" onclick="dismissAlert('a3')">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="card"><div class="ct">Nanny hours this week</div><div class="cv">48</div><div class="cs">Jordan + Maya combined</div></div>
+    <div class="card"><div class="ct">Open gaps</div><div class="cv" style="color:var(--amber)">1</div><div class="cs">Pending your approval</div></div>
+    <div class="card"><div class="ct">Upcoming flags</div><div class="cv">5</div><div class="cs">Next 30 days</div></div>
+    <div class="card"><div class="ct">Agent actions overnight</div><div class="cv" style="color:var(--teal)">7</div><div class="cs">While you slept</div></div>
+  </div>
+  <div class="sh"><div class="sth">Today at a glance · Tuesday Apr 8</div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Coverage today</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <div class="av" style="background:var(--teal-bg);color:var(--teal-t);width:28px;height:28px;font-size:11px">JL</div>
+          <div><b style="font-weight:500">Jordan</b> · 8 AM – 5 PM</div>
+          <span class="pill tl" style="margin-left:auto">On duty</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <div class="av" style="background:var(--amber-bg);color:var(--amber-t);width:28px;height:28px;font-size:11px">DC</div>
+          <div><b style="font-weight:500">Daycare</b> · 8 AM – 5:30 PM</div>
+          <span class="pill am" style="margin-left:auto">Open</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Logistics</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;font-size:13px">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Car</span><span style="font-weight:500">Parent 1 has it (office day)</span></div>
+        <div class="div"></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Parent 1</span><span>In office · Home after 6 PM</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Parent 2</span><span>WFH all day</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="view" id="view-calendar">
+  <div class="ph">
+    <div><h1 class="pt">Calendar</h1><div class="ps">Family coverage view · simulated data</div></div>
+    <div class="cvb">
+      <button class="cvbtn active" id="cvW" onclick="setCV('week')">Week</button>
+      <button class="cvbtn" id="cvD" onclick="setCV('day')">Day</button>
+    </div>
+  </div>
+  <div class="cw">
+    <div class="ctb">
+      <div class="cnb">
+        <div class="cnbtn" onclick="calNav(-1)">‹</div>
+        <span class="ctit" id="calT">Apr 7–11, 2026</span>
+        <div class="cnbtn" onclick="calNav(1)">›</div>
+      </div>
+      <span class="tsm">Week 15 · Simulated schedules</span>
+    </div>
+    <div class="cgh" id="cHead"></div>
+    <div class="cgb" id="cBody"></div>
+    <div class="leg">
+      <div class="li"><div class="lb" style="background:var(--teal-bg);border-left:3px solid var(--teal)"></div>Primary nanny</div>
+      <div class="li"><div class="lb" style="background:var(--purple-bg);border-left:3px solid var(--purple)"></div>Backup nanny</div>
+      <div class="li"><div class="lb" style="background:var(--blue-bg);border-left:3px solid var(--blue)"></div>Work meeting</div>
+      <div class="li"><div class="lb" style="background:var(--amber-bg);border-left:3px solid var(--amber)"></div>Daycare</div>
+      <div class="li"><div class="lb" style="background:var(--slate-bg);border-left:3px solid var(--slate)"></div>WFH</div>
+      <div class="li"><div class="lb" style="background:var(--red-bg);border-left:3px solid var(--red)"></div>Gap</div>
+    </div>
+  </div>
+</div>
+
+<!-- ROSTER -->
+<div class="view" id="view-roster">
+  <div class="ph">
+    <div><h1 class="pt">Nanny roster</h1><div class="ps">Primary and backup care team · SMS-based coordination</div></div>
+    <button class="btn bp" onclick="openModal('nannyM')">+ Add nanny</button>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <table class="rt">
+      <thead><tr><th>Person</th><th>Role</th><th>Rate</th><th>Contact</th><th>Status</th><th>Hrs this week</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td><div class="pc"><div class="av" style="background:var(--teal-bg);color:var(--teal-t)">JL</div><div><div class="pn">Jordan L.</div><div class="pp">Primary nanny</div></div></div></td>
+          <td><span class="pill tl">Primary</span></td><td>$20/hr</td>
+          <td><span class="tsm">SMS (210) 555-0101</span></td>
+          <td><span class="pill tl">Active</span></td><td>45 hrs</td>
+          <td><button class="btn bg">Edit</button></td>
+        </tr>
+        <tr>
+          <td><div class="pc"><div class="av" style="background:var(--purple-bg);color:var(--purple-t)">MK</div><div><div class="pn">Maya K.</div><div class="pp">Backup nanny</div></div></div></td>
+          <td><span class="pill pu">Backup</span></td><td>$22/hr</td>
+          <td><span class="tsm">SMS (210) 555-0202</span></td>
+          <td><span class="pill am">Fri confirmed</span></td><td>3 hrs</td>
+          <td><button class="btn bg">Edit</button></td>
+        </tr>
+        <tr>
+          <td><div class="pc"><div class="av" style="background:var(--blue-bg);color:var(--blue-t)">TS</div><div><div class="pn">Taylor S.</div><div class="pp">Backup nanny</div></div></div></td>
+          <td><span class="pill bl">Backup</span></td><td>$21/hr</td>
+          <td><span class="tsm">SMS (210) 555-0303</span></td>
+          <td><span class="pill gr">Available</span></td><td>0 hrs</td>
+          <td><button class="btn bg">Edit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="sh" style="margin-top:20px"><div class="sth">SMS thread — Friday gap resolution</div><span class="tsm">Agent handled overnight · parents slept</span></div>
+  <div class="card">
+    <div class="sms">
+      <div class="stm">Thu Apr 10 · 11:42 PM</div>
+      <div class="slbl">Jordan → Agent</div>
+      <div class="sm in">Hey, really sorry but I can't make it Friday afternoon 5–8pm. Family thing came up. Still good for the morning shift.</div>
+      <div class="slbl">Agent → Maya (backup #1)</div>
+      <div class="sm out">Hi Maya, this is the Hearth family scheduler. Are you available Fri Apr 11, 5–8 PM at $22/hr? Reply YES or NO.</div>
+      <div class="stm">11:44 PM</div>
+      <div class="sm in">YES! I can do that 👍</div>
+      <div class="slbl">Agent → Jordan</div>
+      <div class="sm out">Hi Jordan — confirmed, Maya covers Fri 5–8pm. You're still on for 8am–5pm. Thanks for the heads up!</div>
+      <div class="slbl">Agent → Parents (7 AM morning summary)</div>
+      <div class="sm out">🌿 Hearth: Friday gap filled while you slept. Maya confirmed 5–8 PM ($22/hr). Jordan covers 8 AM–5 PM. No action needed.</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOURS -->
+<div class="view" id="view-hours">
+  <div class="ph">
+    <div><h1 class="pt">Hours &amp; pay log</h1><div class="ps">Weekly summary — for your payroll reference only, no payments made here</div></div>
+    <select><option>Week of Apr 7, 2026</option><option>Week of Mar 31, 2026</option><option>Week of Mar 24, 2026</option></select>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="sh"><div class="sth">Jordan L. — Primary nanny</div><span class="pill tl">$20/hr</span></div>
+    <table class="ht">
+      <thead><tr><th>Day</th><th>Shift</th><th>Hours</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Mon Apr 7</td><td>8:00 AM – 5:00 PM</td><td>9</td><td style="color:var(--text2)">Regular</td></tr>
+        <tr><td>Tue Apr 8</td><td>8:00 AM – 5:00 PM</td><td>9</td><td style="color:var(--text2)">Regular</td></tr>
+        <tr><td>Wed Apr 9</td><td>8:00 AM – 5:00 PM</td><td>9</td><td style="color:var(--text2)">Regular</td></tr>
+        <tr><td>Thu Apr 10</td><td>8:00 AM – 5:00 PM</td><td>9</td><td style="color:var(--text2)">Regular</td></tr>
+        <tr><td>Fri Apr 11</td><td>8:00 AM – 5:00 PM</td><td>9</td><td style="color:var(--text2)">Regular</td></tr>
+        <tr class="tr"><td colspan="2">Total</td><td>45 hrs</td><td style="color:var(--teal-t)">≈ $900</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="sh"><div class="sth">Maya K. — Backup nanny</div><span class="pill pu">$22/hr</span></div>
+    <table class="ht">
+      <thead><tr><th>Day</th><th>Shift</th><th>Hours</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Fri Apr 11</td><td>5:00 PM – 8:00 PM</td><td>3</td><td style="color:var(--text2)">Gap fill — agent booked overnight</td></tr>
+        <tr class="tr"><td colspan="2">Total</td><td>3 hrs</td><td style="color:var(--purple-t)">≈ $66</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:15px;font-weight:500">Week total</span>
+      <span style="font-size:22px;font-family:'DM Serif Display',serif;color:var(--teal)">$966</span>
+    </div>
+    <div class="tsm" style="margin-top:6px">2 care workers · 48 hrs total · Pay your nannies directly — this is a reference only</div>
+  </div>
+</div>
+
+<!-- AGENT LOG -->
+<div class="view" id="view-agent">
+  <div class="ph"><div><h1 class="pt">Agent log</h1><div class="ps">Everything the agent did while you were sleeping or busy</div></div></div>
+  <div class="alog">
+    <div class="litem"><div class="li2">💤</div><div class="lb2"><div class="lti">Sleep mode activated · parents went to bed</div><div class="ld">Full autonomous scheduling authority handed to agent. Will wake parents only with morning summary.</div><span class="lst ls-in">System</span></div><div class="lt">10:30 PM<br>Apr 10</div></div>
+    <div class="litem"><div class="li2">📱</div><div class="lb2"><div class="lti">Jordan reported unavailable Fri 5–8 PM</div><div class="ld">Inbound SMS from Jordan. Agent acknowledged and started gap-fill protocol without waking parents.</div><span class="lst ls-in">Received</span></div><div class="lt">11:42 PM<br>Apr 10</div></div>
+    <div class="litem"><div class="li2">🤖</div><div class="lb2"><div class="lti">Contacted Maya K. — backup #1 on approved list</div><div class="ld">SMS sent: "Hi Maya, this is the Hearth scheduler. Available Fri Apr 11, 5–8 PM at $22/hr? Reply YES or NO."</div><span class="lst ls-pd">Awaiting reply</span></div><div class="lt">11:43 PM<br>Apr 10</div></div>
+    <div class="litem"><div class="li2">✅</div><div class="lb2"><div class="lti">Maya confirmed — gap filled, schedule updated</div><div class="ld">Maya replied YES. Jordan notified of new plan. Calendar updated. No parent woken up.</div><span class="lst ls-ok">Resolved</span></div><div class="lt">11:44 PM<br>Apr 10</div></div>
+    <div class="litem"><div class="li2">🔭</div><div class="lb2"><div class="lti">30-day lookahead scan completed</div><div class="ld">5 upcoming flags found: daycare closure Apr 14, field trip Apr 18, partner offsite Apr 25, school holiday May 2, half-day May 9.</div><span class="lst ls-in">Flagged</span></div><div class="lt">12:00 AM<br>Apr 11</div></div>
+    <div class="litem"><div class="li2">📊</div><div class="lb2"><div class="lti">Weekly hours summary compiled</div><div class="ld">Jordan: 45 hrs ($900) · Maya: 3 hrs ($66) · Total: $966. Ready on Hours &amp; pay log tab.</div><span class="lst ls-ok">Done</span></div><div class="lt">7:00 AM<br>Apr 11</div></div>
+    <div class="litem"><div class="li2">🌅</div><div class="lb2"><div class="lti">Morning summary delivered to parents</div><div class="ld">All overnight changes summarized. Parents wake up to a resolved schedule — no scrambling, no stress.</div><span class="lst ls-ok">Delivered</span></div><div class="lt">7:01 AM<br>Apr 11</div></div>
+  </div>
+</div>
+
+<!-- LOOKAHEAD -->
+<div class="view" id="view-lookahead">
+  <div class="ph"><div><h1 class="pt">30-day lookahead</h1><div class="ps">Upcoming coverage gaps and schedule flags detected by agent</div></div></div>
+  <div class="fl2">
+    <div class="fi">
+      <div class="fd"><div class="fdn">14</div>Apr</div>
+      <div style="width:1px;background:var(--border);margin:2px 0;flex-shrink:0"></div>
+      <div class="fb"><div class="fti">Daycare closed — professional development day</div><div class="fde">Full-day coverage needed 8 AM–5 PM. No backup scheduled yet.</div></div>
+      <div class="fdot fdr"></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn bp" style="font-size:11px;padding:4px 10px" onclick="flagHandle(this)">Agent handle</button>
+        <button class="btn bo" style="font-size:11px;padding:4px 10px">Manual</button>
+      </div>
+    </div>
+    <div class="fi">
+      <div class="fd"><div class="fdn">18</div>Apr</div>
+      <div style="width:1px;background:var(--border);margin:2px 0;flex-shrink:0"></div>
+      <div class="fb"><div class="fti">School field trip — early drop-off 7:30 AM</div><div class="fde">Nanny needs to arrive 30 min early. Agent can notify Jordan automatically.</div></div>
+      <div class="fdot fdam"></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn bp" style="font-size:11px;padding:4px 10px" onclick="flagHandle(this)">Agent notify</button>
+        <button class="btn bo" style="font-size:11px;padding:4px 10px">Manual</button>
+      </div>
+    </div>
+    <div class="fi">
+      <div class="fd"><div class="fdn">25</div>Apr</div>
+      <div style="width:1px;background:var(--border);margin:2px 0;flex-shrink:0"></div>
+      <div class="fb"><div class="fti">Parent 2 offsite all day</div><div class="fde">Parent 1 has back-to-back meetings 10 AM–4 PM. Extended coverage 5–7 PM may be needed.</div></div>
+      <div class="fdot fdam"></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn bp" style="font-size:11px;padding:4px 10px" onclick="flagHandle(this)">Agent handle</button>
+        <button class="btn bo" style="font-size:11px;padding:4px 10px">Manual</button>
+      </div>
+    </div>
+    <div class="fi">
+      <div class="fd"><div class="fdn">2</div>May</div>
+      <div style="width:1px;background:var(--border);margin:2px 0;flex-shrink:0"></div>
+      <div class="fb"><div class="fti">School holiday — no school or daycare</div><div class="fde">Both closed. Full-day nanny coverage needed for all children.</div></div>
+      <div class="fdot fdr"></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn bp" style="font-size:11px;padding:4px 10px" onclick="flagHandle(this)">Agent handle</button>
+        <button class="btn bo" style="font-size:11px;padding:4px 10px">Manual</button>
+      </div>
+    </div>
+    <div class="fi">
+      <div class="fd"><div class="fdn">9</div>May</div>
+      <div style="width:1px;background:var(--border);margin:2px 0;flex-shrink:0"></div>
+      <div class="fb"><div class="fti">School half-day — noon dismissal</div><div class="fde">Kids home by 12:30 PM. Confirm nanny or parent coverage from noon.</div></div>
+      <div class="fdot fdbl"></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button class="btn bo" style="font-size:11px;padding:4px 10px">Review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="view" id="view-settings">
+  <div class="ph"><div><h1 class="pt">Settings</h1><div class="ps">Agent behavior, calendars, sleep hours, and contacts</div></div></div>
+  <div class="ss">
+    <div class="sst">Agent behavior</div>
+    <div class="sr"><div><div class="sl">Sleep mode</div><div class="sub">Agent acts autonomously overnight — no approval needed for gap fills</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="sr"><div><div class="sl">Auto-fill gaps overnight</div><div class="sub">Contact pre-approved backups when primary calls off while sleeping</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="sr"><div><div class="sl">Require approval during day</div><div class="sub">Present plan for your approval before contacting nannies during waking hours</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="sr"><div><div class="sl">Proactive 30-day lookahead</div><div class="sub">Scan for gaps and flags nightly at midnight</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="sr"><div><div class="sl">Weekly hours summary</div><div class="sub">Send pay log every Saturday morning</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="sr"><div><div class="sl">Agent reschedules work meetings</div><div class="sub">Disabled — agent will not touch work calendars</div></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+  <div class="ss">
+    <div class="sst">Calendars to watch <span style="font-size:12px;font-weight:400;color:var(--text3);margin-left:8px">— connect when ready to go live</span></div>
+    <div class="sr"><div><div class="sl">Parent 1 personal calendar</div><div class="sub">Not connected — using demo data</div></div><button class="btn bo" style="font-size:12px">Connect Google Cal</button></div>
+    <div class="sr"><div><div class="sl">Parent 2 personal calendar</div><div class="sub">Not connected — using demo data</div></div><button class="btn bo" style="font-size:12px">Connect Google Cal</button></div>
+    <div class="sr"><div><div class="sl">Parent 1 work calendar</div><div class="sub">Not connected — using demo data</div></div><button class="btn bo" style="font-size:12px">Connect Google Cal</button></div>
+    <div class="sr"><div><div class="sl">Parent 2 work calendar</div><div class="sub">Not connected — using demo data</div></div><button class="btn bo" style="font-size:12px">Connect Google Cal</button></div>
+    <div class="sr"><div><div class="sl">Daycare calendar</div><div class="sub">Not connected — using demo data</div></div><button class="btn bo" style="font-size:12px">Connect Google Cal</button></div>
+    <div class="sr"><div><div class="sl">School calendar</div><div class="sub">Not connected — using demo data</div></div><button class="btn bo" style="font-size:12px">Connect Google Cal</button></div>
+  </div>
+  <div class="ss">
+    <div class="sst">Sleep schedule</div>
+    <div class="sr"><div class="sl">Bedtime — agent goes autonomous</div><input type="time" value="22:00"></div>
+    <div class="sr"><div class="sl">Wake time — approval mode resumes</div><input type="time" value="07:00"></div>
+  </div>
+  <div class="ss">
+    <div class="sst">Contacts &amp; limits</div>
+    <div class="sr"><div class="sl">Parent 1 phone (SMS + notifications)</div><input type="tel" value="(210) 555-0001" style="width:180px"></div>
+    <div class="sr"><div class="sl">Parent 2 phone (SMS + notifications)</div><input type="tel" value="(210) 555-0002" style="width:180px"></div>
+    <div class="sr"><div><div class="sl">Max hourly rate for auto-approval</div><div class="sub">Agent will not book above this without waking you</div></div><select style="width:120px"><option>$20/hr</option><option selected>$25/hr</option><option>$30/hr</option><option>No limit</option></select></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- Modals -->
+<div class="mo" id="gapM">
+  <div class="md">
+    <h2>Add coverage shift</h2>
+    <div class="mds">Manually schedule a nanny shift</div>
+    <div class="fr"><label class="fl">Date</label><input type="text" value="Apr 11, 2026"></div>
+    <div class="fr"><label class="fl">Start time</label><input type="time" value="08:00"></div>
+    <div class="fr"><label class="fl">End time</label><input type="time" value="17:00"></div>
+    <div class="fr"><label class="fl">Assign to</label><select><option>Jordan L. (Primary — $20/hr)</option><option>Maya K. (Backup — $22/hr)</option><option>Taylor S. (Backup — $21/hr)</option></select></div>
+    <div class="ma"><button class="btn bo" onclick="closeModal('gapM')">Cancel</button><button class="btn bp" onclick="closeModal('gapM')">Save shift</button></div>
+  </div>
+</div>
+<div class="mo" id="nannyM">
+  <div class="md">
+    <h2>Add nanny</h2>
+    <div class="mds">They receive SMS only — no app download needed</div>
+    <div class="fr"><label class="fl">Full name</label><input type="text" placeholder="Full name"></div>
+    <div class="fr"><label class="fl">Phone (for SMS)</label><input type="tel" placeholder="(210) 555-0000"></div>
+    <div class="fr"><label class="fl">Hourly rate</label><input type="text" placeholder="$20"></div>
+    <div class="fr"><label class="fl">Role</label><select><option>Primary</option><option selected>Backup</option></select></div>
+    <div class="fr"><label class="fl">Priority in backup list</label><select><option>1st contact</option><option>2nd contact</option><option>3rd contact</option></select></div>
+    <div class="ma"><button class="btn bo" onclick="closeModal('nannyM')">Cancel</button><button class="btn bp" onclick="closeModal('nannyM')">Add to roster</button></div>
+  </div>
+</div>
+
+<script>
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  const n=document.getElementById('nav-'+id);
+  if(n)n.classList.add('active');
+  if(id==='calendar')renderCal();
+}
+let sleepOn=true;
+function toggleSleep(){
+  sleepOn=!sleepOn;
+  document.getElementById('sDot').classList.toggle('on',sleepOn);
+  document.getElementById('sLbl').textContent=sleepOn?'Sleep mode on':'Sleep mode off';
+}
+function dismissAlert(id){
+  const el=document.getElementById(id);
+  el.style.opacity='0';el.style.maxHeight='0';el.style.overflow='hidden';
+  el.style.marginBottom='0';el.style.padding='0';el.style.border='none';
+  setTimeout(()=>{el.remove();updBadge();},350);
+}
+function approveAlert(id,msg){
+  const el=document.getElementById(id);
+  el.className='alert tl';
+  el.querySelector('.at').textContent='✓ '+msg;
+  el.querySelector('.ad').textContent='Agent has been approved to execute this plan.';
+  el.querySelector('.aa').innerHTML='<button class="btn bg" onclick="dismissAlert(\''+id+'\')">Dismiss</button>';
+  updBadge();
+}
+function updBadge(){
+  const c=document.querySelectorAll('#alerts .alert').length;
+  document.getElementById('nc').textContent=c;
+  document.getElementById('ab').textContent=c;
+}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function flagHandle(btn){btn.textContent='✓ Queued';btn.className='btn bg';btn.disabled=true;btn.style.color='var(--teal-t)'}
+
+const HOURS=[7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+const RH=40;
+let wo=0;
+const EVS=[
+  [0,8,17,'Jordan (nanny)','nanny'],[1,8,17,'Jordan (nanny)','nanny'],
+  [2,8,17,'Jordan (nanny)','nanny'],[3,8,17,'Jordan (nanny)','nanny'],
+  [4,8,17,'Jordan (nanny)','nanny'],[4,17,20,'Maya K. (backup)','backup'],
+  [0,8,17.5,'Daycare','daycare'],[1,8,17.5,'Daycare','daycare'],
+  [2,8,17.5,'Daycare','daycare'],[3,8,17.5,'Daycare','daycare'],
+  [1,9,10,'Team standup','meeting'],[1,14,15.5,'Design review','meeting'],
+  [3,10,11,'1:1 meeting','meeting'],[0,9,17,'Parent 2 WFH','wfh'],
+  [2,9,17,'Parent 1 WFH','wfh'],
+];
+const DAYS=['Mon','Tue','Wed','Thu','Fri'];
+function renderCal(){
+  const base=7+wo*7;
+  const h=document.getElementById('cHead');
+  h.innerHTML='<div style="padding:10px 4px"></div>';
+  DAYS.forEach((d,i)=>{
+    const date=base+i;
+    const tod=date===8&&wo===0;
+    h.innerHTML+=`<div class="dh"><span style="display:block;margin-bottom:4px">${d}</span><span class="dd${tod?' today':''}">${date}</span></div>`;
+  });
+  document.getElementById('calT').textContent=`Apr ${base}–${base+4}, 2026`;
+  const b=document.getElementById('cBody');
+  b.innerHTML='';
+  const tc=document.createElement('div');
+  HOURS.forEach(hr=>{
+    const s=document.createElement('div');s.className='ts';
+    s.textContent=hr<12?hr+' am':(hr===12?'12 pm':(hr-12)+' pm');
+    tc.appendChild(s);
+  });
+  b.appendChild(tc);
+  for(let c=0;c<5;c++){
+    const col=document.createElement('div');col.className='dcb';col.style.position='relative';
+    HOURS.forEach(()=>{const l=document.createElement('div');l.className='hl';col.appendChild(l);});
+    const ov=document.createElement('div');ov.style.cssText='position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;';
+    const devs=EVS.filter(e=>e[0]===c);const placed=[];
+    devs.forEach(ev=>{
+      const top=(ev[1]-HOURS[0])*RH;
+      const ht=(ev[2]-ev[1])*RH-2;
+      const ovl=placed.filter(p=>!(ev[2]<=p[1]||ev[1]>=p[2]));
+      const sl=ovl.length;const tot=sl+1;
+      const el=document.createElement('div');el.className='ev '+ev[4];
+      el.style.cssText=`top:${top}px;height:${ht}px;left:calc(${sl/tot*100}%+2px);width:calc(${1/tot*100}%-4px);pointer-events:auto;`;
+      el.textContent=ev[3];ov.appendChild(el);placed.push(ev);
+    });
+    col.appendChild(ov);b.appendChild(col);
+  }
+}
+function calNav(d){wo+=d;renderCal();}
+function setCV(v){
+  document.getElementById('cvW').classList.toggle('active',v==='week');
+  document.getElementById('cvD').classList.toggle('active',v==='day');
+}
+renderCal();
+</script>
+
+<!-- Mobile bottom nav -->
+<div class="mobile-nav">
+  <button class="mn-item active" id="mn-dashboard" onclick="showView('dashboard');setMN('dashboard')">
+    <span class="mni">◈</span>Home
+  </button>
+  <button class="mn-item" id="mn-calendar" onclick="showView('calendar');setMN('calendar')">
+    <span class="mni">📅</span>Calendar
+  </button>
+  <button class="mn-item" id="mn-roster" onclick="showView('roster');setMN('roster')">
+    <span class="mni">👥</span>Roster
+  </button>
+  <button class="mn-item" id="mn-agent" onclick="showView('agent');setMN('agent')">
+    <span class="mni">🤖</span>Agent
+  </button>
+  <button class="mn-item" id="mn-settings" onclick="showView('settings');setMN('settings')">
+    <span class="mni">⚙</span>More
+  </button>
+</div>
+
+<!-- Add to home screen banner (shows on mobile browsers) -->
+<div class="install-banner" id="installBanner">
+  <div class="ib-icon">⌂</div>
+  <div class="ib-text"><strong>Add Hearth to your home screen</strong>Tap Share → "Add to Home Screen" for app-like experience</div>
+  <button class="btn bg" onclick="document.getElementById('installBanner').classList.remove('show')" style="flex-shrink:0">✕</button>
+</div>
+
+<script>
+// Mobile nav sync
+function setMN(id){
+  document.querySelectorAll('.mn-item').forEach(m=>m.classList.remove('active'));
+  const mn=document.getElementById('mn-'+id);
+  if(mn)mn.classList.add('active');
+}
+// Patch showView to also sync mobile nav
+const _origShow=showView;
+window.showView=function(id){_origShow(id);setMN(id);};
+
+// PWA service worker registration
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+// Install prompt (Android Chrome)
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+// iOS: show banner if not already installed and on iOS
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.navigator.standalone===true;
+if(isIOS&&!isStandalone){
+  setTimeout(()=>document.getElementById('installBanner').classList.add('show'),2000);
+}
+</script>
+
+</body>
+</html>
